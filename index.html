@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>PRIA - Principal's Responsible Intelligent Assistant</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial, sans-serif;
+    min-height:100vh;
+    background:linear-gradient(135deg,#eef2ff,#dbeafe,#f0fdf4);
+    color:#172033;
+}
+
+header{
+    background:linear-gradient(135deg,#1e3a8a,#4f46e5);
+    color:white;
+    padding:22px;
+    text-align:center;
+    box-shadow:0 4px 15px rgba(0,0,0,.2);
+}
+
+header h1{
+    font-size:30px;
+    margin-bottom:6px;
+}
+
+header p{
+    opacity:.9;
+}
+
+.container{
+    width:min(1100px,94%);
+    margin:25px auto;
+}
+
+.dashboard{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:15px;
+    margin-bottom:25px;
+}
+
+.stat{
+    background:white;
+    border-radius:18px;
+    padding:20px;
+    text-align:center;
+    box-shadow:0 5px 18px rgba(0,0,0,.08);
+}
+
+.stat h2{
+    font-size:30px;
+    color:#4f46e5;
+}
+
+.stat p{
+    color:#64748b;
+    margin-top:5px;
+}
+
+.card{
+    background:rgba(255,255,255,.92);
+    border-radius:20px;
+    padding:25px;
+    margin-bottom:25px;
+    box-shadow:0 8px 25px rgba(0,0,0,.08);
+}
+
+.card h2{
+    margin-bottom:20px;
+    color:#1e3a8a;
+}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:15px;
+}
+
+.field{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+}
+
+.field.full{
+    grid-column:1/-1;
+}
+
+label{
+    font-weight:bold;
+    color:#334155;
+}
+
+input,select,textarea{
+    width:100%;
+    padding:13px;
+    border:1px solid #cbd5e1;
+    border-radius:10px;
+    font-size:15px;
+    outline:none;
+}
+
+input:focus,select:focus,textarea:focus{
+    border-color:#4f46e5;
+    box-shadow:0 0 0 3px rgba(79,70,229,.12);
+}
+
+textarea{
+    resize:vertical;
+    min-height:80px;
+}
+
+.checkbox-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:5px;
+}
+
+.checkbox-row input{
+    width:auto;
+}
+
+button{
+    border:none;
+    border-radius:10px;
+    padding:12px 18px;
+    font-size:15px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.2s;
+}
+
+button:hover{
+    transform:translateY(-1px);
+}
+
+.primary{
+    background:#4f46e5;
+    color:white;
+}
+
+.secondary{
+    background:#0f766e;
+    color:white;
+}
+
+.danger{
+    background:#dc2626;
+    color:white;
+}
+
+.success{
+    background:#16a34a;
+    color:white;
+}
+
+.gray{
+    background:#64748b;
+    color:white;
+}
+
+.reminder{
+    background:white;
+    border:1px solid #e2e8f0;
+    border-left:6px solid #4f46e5;
+    border-radius:15px;
+    padding:18px;
+    margin-bottom:14px;
+    box-shadow:0 4px 12px rgba(0,0,0,.05);
+}
+
+.reminder.overdue{
+    border-left-color:#dc2626;
+}
+
+.reminder.completed{
+    border-left-color:#16a34a;
+    opacity:.75;
+}
+
+.reminder-top{
+    display:flex;
+    justify-content:space-between;
+    gap:15px;
+    align-items:flex-start;
+}
+
+.reminder-title{
+    font-size:19px;
+    font-weight:bold;
+    color:#172033;
+}
+
+.reminder-time{
+    color:#4f46e5;
+    font-weight:bold;
+    margin-top:7px;
+}
+
+.reminder-note{
+    color:#64748b;
+    margin-top:8px;
+}
+
+.badges{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    margin-top:10px;
+}
+
+.badge{
+    background:#eef2ff;
+    color:#4338ca;
+    border-radius:20px;
+    padding:5px 10px;
+    font-size:12px;
+    font-weight:bold;
+}
+
+.actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:15px;
+}
+
+.empty{
+    text-align:center;
+    padding:30px;
+    color:#64748b;
+}
+
+.clock{
+    text-align:center;
+    font-size:18px;
+    font-weight:bold;
+    color:#334155;
+    margin-bottom:20px;
+}
+
+/* ALARM OVERLAY */
+
+#alarmOverlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(127,29,29,.96);
+    z-index:9999;
+    color:white;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+}
+
+.alarm-box{
+    width:min(600px,95%);
+    background:white;
+    color:#172033;
+    border-radius:25px;
+    padding:35px;
+    text-align:center;
+    box-shadow:0 20px 60px rgba(0,0,0,.4);
+    animation:alarmPulse 1s infinite alternate;
+}
+
+@keyframes alarmPulse{
+    from{
+        transform:scale(1);
+    }
+    to{
+        transform:scale(1.02);
+    }
+}
+
+.alarm-icon{
+    font-size:65px;
+    margin-bottom:10px;
+}
+
+.alarm-box h2{
+    color:#dc2626;
+    font-size:30px;
+    margin-bottom:10px;
+}
+
+#alarmTitle{
+    font-size:25px;
+    font-weight:bold;
+    margin:15px 0;
+}
+
+#alarmMessage{
+    color:#64748b;
+    margin-bottom:20px;
+}
+
+.alarm-buttons{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:10px;
+}
+
+#alarmStatus{
+    margin-top:15px;
+    font-weight:bold;
+    color:#dc2626;
+}
+
+footer{
+    text-align:center;
+    padding:25px;
+    color:#64748b;
+}
+
+.install{
+    margin-top:15px;
+    display:none;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:800px){
+    .dashboard{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .form-grid{
+        grid-template-columns:1fr;
+    }
+
+    .field.full{
+        grid-column:auto;
+    }
+}
+
+@media(max-width:500px){
+    header h1{
+        font-size:24px;
+    }
+
+    .dashboard{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .card{
+        padding:18px;
+    }
+
+    .reminder-top{
+        flex-direction:column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🤖 PRIA</h1>
+    <p>Principal's Responsible Intelligent Assistant</p>
+</header>
+
+<div class="container">
+
+    <div class="clock" id="clock">
+        Loading current time...
+    </div>
+
+    <!-- DASHBOARD -->
+
+    <div class="dashboard">
+
+        <div class="stat">
+            <h2 id="totalCount">0</h2>
+            <p>Total</p>
+        </div>
+
+        <div class="stat">
+            <h2 id="pendingCount">0</h2>
+            <p>Pending</p>
+        </div>
+
+        <div class="stat">
+            <h2 id="completedCount">0</h2>
+            <p>Completed</p>
+        </div>
+
+        <div class="stat">
+            <h2 id="repeatingCount">0</h2>
+            <p>Repeating</p>
+        </div>
+
+    </div>
+
+
+    <!-- ADD REMINDER -->
+
+    <div class="card">
+
+        <h2>➕ Add New Reminder</h2>
+
+        <form id="reminderForm">
+
+            <div class="form-grid">
+
+                <div class="field full">
+                    <label for="title">Reminder Title</label>
+
+                    <input
+                        type="text"
+                        id="title"
+                        placeholder="Example: Staff Meeting"
+                        required
+                    >
+                </div>
+
+
+                <div class="field">
+                    <label for="date">Date</label>
+
+                    <input
+                        type="date"
+                        id="date"
+                        required
+                    >
+                </div>
+
+
+                <div class="field">
+                    <label for="time">Time</label>
+
+                    <input
+                        type="time"
+                        id="time"
+                        required
+                    >
+                </div>
+
+
+                <div class="field">
+                    <label for="repeat">Repeat</label>
+
+                    <select id="repeat">
+
+                        <option value="none">
+                            One Time
+                        </option>
+
+                        <option value="daily">
+                            Every Day
+                        </option>
+
+                        <option value="weekly">
+                            Every Week
+                        </option>
+
+                    </select>
+                </div>
+
+
+                <div class="field">
+                    <label for="priority">Priority</label>
+
+                    <select id="priority">
+
+                        <option value="normal">
+                            Normal
+                        </option>
+
+                        <option value="important">
+                            Important
+                        </option>
+
+                        <option value="urgent">
+                            Urgent
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="field full">
+
+                    <label for="note">
+                        Additional Note
+                    </label>
+
+                    <textarea
+                        id="note"
+                        placeholder="Write additional information..."
+                    ></textarea>
+
+                </div>
+
+
+                <div class="field full">
+
+                    <div class="checkbox-row">
+
+                        <input
+                            type="checkbox"
+                            id="voice"
+                            checked
+                        >
+
+                        <label for="voice">
+                            🔊 Enable Voice Reminder
+                        </label>
+
+                    </div>
+
+
+                    <div class="checkbox-row">
+
+                        <input
+                            type="checkbox"
+                            id="browserNotification"
+                            checked
+                        >
+
+                        <label for="browserNotification">
+                            🔔 Enable Browser Notification
+                        </label>
+
+                    </div>
+
+
+                    <div class="checkbox-row">
+
+                        <input
+                            type="checkbox"
+                            id="alarmSound"
+                            checked
+                        >
+
+                        <label for="alarmSound">
+                            ⏰ Enable Alarm Sound
+                        </label>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <br>
+
+            <button
+                type="submit"
+                class="primary"
+            >
+                ➕ Add Reminder
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- REMINDER LIST -->
+
+    <div class="card">
+
+        <h2>📋 My Reminders</h2>
+
+        <div id="reminderList"></div>
+
+    </div>
+
+</div>
+
+
+<footer>
+
+    <p>
+        PRIA — Principal's Responsible Intelligent Assistant
+    </p>
+
+    <p>
+        Smart reminders for school management
+    </p>
+
+</footer>
+
+
+<!-- ALARM OVERLAY -->
+
+<div id="alarmOverlay">
+
+    <div class="alarm-box">
+
+        <div class="alarm-icon">
+            🚨
+        </div>
+
+        <h2>
+            ALARM!
+        </h2>
+
+        <div id="alarmTitle">
+            Reminder
+        </div>
+
+        <div id="alarmMessage">
+            Your reminder is due now.
+        </div>
+
+        <div class="alarm-buttons">
+
+            <button
+                class="danger"
+                onclick="stopAlarm()"
+            >
+                🔇 STOP ALARM
+            </button>
+
+            <button
+                class="success"
+                onclick="completeAlarmReminder()"
+            >
+                ✅ COMPLETE
+            </button>
+
+        </div>
+
+        <div id="alarmStatus">
+            Alarm is ringing...
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   DATA
+========================================================= */
+
+let reminders =
+    JSON.parse(
+        localStorage.getItem("priaReminders")
+    ) || [];
+
+let activeAlarmReminder = null;
+
+let audioContext = null;
+
+let alarmInterval = null;
+
+let alarmOscillator = null;
+
+let alarmGain = null;
+
+
+/* =========================================================
+   CLOCK
+========================================================= */
+
+function updateClock(){
+
+    const now = new Date();
+
+    document.getElementById("clock").textContent =
+        "🕐 " +
+        now.toLocaleDateString() +
+        " • " +
+        now.toLocaleTimeString();
+
+}
+
+setInterval(updateClock,1000);
+
+updateClock();
+
+
+/* =========================================================
+   DEFAULT DATE
+========================================================= */
+
+const dateInput =
+    document.getElementById("date");
+
+const today =
+    new Date();
+
+const year =
+    today.getFullYear();
+
+const month =
+    String(today.getMonth()+1)
+    .padStart(2,"0");
+
+const day =
+    String(today.getDate())
+    .padStart(2,"0");
+
+dateInput.value =
+    `${year}-${month}-${day}`;
+
+
+/* =========================================================
+   REQUEST NOTIFICATION PERMISSION
+========================================================= */
+
+async function requestNotificationPermission(){
+
+    if(
+        "Notification" in window &&
+        Notification.permission === "default"
+    ){
+
+        try{
+
+            await Notification.requestPermission();
+
+        }catch(error){
+
+            console.log(error);
+
+        }
+
+    }
+
+}
+
+
+/* =========================================================
+   ADD REMINDER
+========================================================= */
+
+document
+.getElementById("reminderForm")
+.addEventListener("submit", async function(event){
+
+    event.preventDefault();
+
+    await requestNotificationPermission();
+
+    const title =
+        document.getElementById("title").value.trim();
+
+    const date =
+        document.getElementById("date").value;
+
+    const time =
+        document.getElementById("time").value;
+
+    const repeat =
+        document.getElementById("repeat").value;
+
+    const priority =
+        document.getElementById("priority").value;
+
+    const note =
+        document.getElementById("note").value.trim();
+
+    const voice =
+        document.getElementById("voice").checked;
+
+    const browserNotification =
+        document
+        .getElementById("browserNotification")
+        .checked;
+
+    const alarmSound =
+        document
+        .getElementById("alarmSound")
+        .checked;
+
+
+    const reminder = {
+
+        id:
+            Date.now(),
+
+        title:
+            title,
+
+        date:
+            date,
+
+        time:
+            time,
+
+        repeat:
+            repeat,
+
+        priority:
+            priority,
+
+        note:
+            note,
+
+        voice:
+            voice,
+
+        browserNotification:
+            browserNotification,
+
+        alarmSound:
+            alarmSound,
+
+        completed:
+            false,
+
+        alarmTriggered:
+            false,
+
+        created:
+            new Date().toISOString()
+
+    };
+
+
+    reminders.push(reminder);
+
+    saveReminders();
+
+    renderReminders();
+
+    this.reset();
+
+    dateInput.value =
+        `${year}-${month}-${day}`;
+
+    document.getElementById("voice").checked =
+        true;
+
+    document
+    .getElementById("browserNotification")
+    .checked =
+        true;
+
+    document
+    .getElementById("alarmSound")
+    .checked =
+        true;
+
+
+    alert(
+        "✅ Reminder added successfully!"
+    );
+
+});
+
+
+/* =========================================================
+   SAVE
+========================================================= */
+
+function saveReminders(){
+
+    localStorage.setItem(
+        "priaReminders",
+        JSON.stringify(reminders)
+    );
+
+}
+
+
+/* =========================================================
+   RENDER REMINDERS
+========================================================= */
+
+function renderReminders(){
+
+    const list =
+        document.getElementById("reminderList");
+
+    if(reminders.length === 0){
+
+        list.innerHTML =
+            `
+            <div class="empty">
+                <h3>📭 No reminders yet</h3>
+                <p>Add your first reminder above.</p>
+            </div>
+            `;
+
+        updateStats();
+
+        return;
+
+    }
+
+
+    const sorted =
+        [...reminders].sort(
+            (a,b) => {
+
+                const dateA =
+                    new Date(
+                        `${a.date}T${a.time}`
+                    );
+
+                const dateB =
+                    new Date(
+                        `${b.date}T${b.time}`
+                    );
+
+                return dateA - dateB;
+
+            }
+        );
+
+
+    list.innerHTML =
+        sorted
+        .map(reminderHTML)
+        .join("");
+
+    updateStats();
+
+}
+
+
+/* =========================================================
+   REMINDER HTML
+========================================================= */
+
+function reminderHTML(r){
+
+    const reminderDate =
+        new Date(
+            `${r.date}T${r.time}`
+        );
+
+    const now =
+        new Date();
+
+    let className =
+        "reminder";
+
+    if(r.completed){
+
+        className +=
+            " completed";
+
+    }
+    else if(
+        reminderDate < now
+        &&
+        r.repeat === "none"
+    ){
+
+        className +=
+            " overdue";
+
+    }
+
+
+    let repeatText =
+        "One Time";
+
+    if(r.repeat === "daily")
+        repeatText =
+            "🔁 Daily";
+
+    if(r.repeat === "weekly")
+        repeatText =
+            "🔁 Weekly";
+
+
+    let priorityText =
+        "Normal";
+
+    if(r.priority === "important")
+        priorityText =
+            "Important";
+
+    if(r.priority === "urgent")
+        priorityText =
+            "URGENT";
+
+
+    return `
+
+        <div class="${className}">
+
+            <div class="reminder-top">
+
+                <div>
+
+                    <div class="reminder-title">
+                        ${escapeHTML(r.title)}
+                    </div>
+
+                    <div class="reminder-time">
+                        📅 ${formatDate(r.date)}
+                        &nbsp;
+                        ⏰ ${formatTime(r.time)}
+                    </div>
+
+                    ${
+                        r.note
+                        ?
+                        `
+                        <div class="reminder-note">
+                            ${escapeHTML(r.note)}
+                        </div>
+                        `
+                        :
+                        ""
+                    }
+
+                    <div class="badges">
+
+                        <span class="badge">
+                            ${repeatText}
+                        </span>
+
+                        <span class="badge">
+                            ${priorityText}
+                        </span>
+
+                        ${
+                            r.voice
+                            ?
+                            `
+                            <span class="badge">
+                                🔊 Voice
+                            </span>
+                            `
+                            :
+                            ""
+                        }
+
+                        ${
+                            r.alarmSound
+                            ?
+                            `
+                            <span class="badge">
+                                ⏰ Alarm
+                            </span>
+                            `
+                            :
+                            ""
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="actions">
+
+                ${
+                    !r.completed
+                    ?
+                    `
+                    <button
+                        class="success"
+                        onclick="completeReminder(${r.id})"
+                    >
+                        ✅ Complete
+                    </button>
+                    `
+                    :
+                    `
+                    <button
+                        class="gray"
+                        onclick="undoReminder(${r.id})"
+                    >
+                        ↩ Undo
+                    </button>
+                    `
+                }
+
+
+                <button
+                    class="danger"
+                    onclick="deleteReminder(${r.id})"
+                >
+                    🗑 Delete
+                </button>
+
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+
+/* =========================================================
+   COMPLETE
+========================================================= */
+
+function completeReminder(id){
+
+    const r =
+        reminders.find(
+            item => item.id === id
+        );
+
+    if(!r)
+        return;
+
+    r.completed =
+        true;
+
+    stopAlarm();
+
+    saveReminders();
+
+    renderReminders();
+
+}
+
+
+/* =========================================================
+   UNDO
+========================================================= */
+
+function undoReminder(id){
+
+    const r =
+        reminders.find(
+            item => item.id === id
+        );
+
+    if(!r)
+        return;
+
+    r.completed =
+        false;
+
+    r.alarmTriggered =
+        false;
+
+    saveReminders();
+
+    renderReminders();
+
+}
+
+
+/* =========================================================
+   DELETE
+========================================================= */
+
+function deleteReminder(id){
+
+    const confirmed =
+        confirm(
+            "Delete this reminder?"
+        );
+
+    if(!confirmed)
+        return;
+
+    reminders =
+        reminders.filter(
+            r => r.id !== id
+        );
+
+    saveReminders();
+
+    renderReminders();
+
+}
+
+
+/* =========================================================
+   CHECK REMINDERS
+========================================================= */
+
+function checkReminders(){
+
+    const now =
+        new Date();
+
+    reminders.forEach(r => {
+
+        if(r.completed)
+            return;
+
+
+        const target =
+            new Date(
+                `${r.date}T${r.time}`
+            );
+
+
+        /*
+         Only trigger when the current time
+         has reached the reminder time.
+        */
+
+        if(
+            now >= target
+            &&
+            !r.alarmTriggered
+        ){
+
+            triggerReminder(r);
+
+        }
+
+    });
+
+}
+
+setInterval(
+    checkReminders,
+    1000
+);
+
+
+/* =========================================================
+   TRIGGER REMINDER
+========================================================= */
+
+function triggerReminder(r){
+
+    r.alarmTriggered =
+        true;
+
+    saveReminders();
+
+    activeAlarmReminder =
+        r;
+
+
+    /*
+       Browser notification
+    */
+
+    if(
+        r.browserNotification &&
+        "Notification" in window &&
+        Notification.permission === "granted"
+    ){
+
+        try{
+
+            new Notification(
+                "⏰ PRIA ALARM",
+                {
+                    body:
+                        r.title +
+                        " is due now!"
+                }
+            );
+
+        }catch(error){
+
+            console.log(error);
+
+        }
+
+    }
+
+
+    /*
+       Voice reminder
+    */
+
+    if(
+        r.voice &&
+        "speechSynthesis" in window
+    ){
+
+        speak(
+            r.title
+        );
+
+    }
+
+
+    /*
+       Alarm sound
+    */
+
+    if(r.alarmSound){
+
+        startAlarmSound();
+
+    }
+
+
+    /*
+       Show alarm screen
+    */
+
+    document
+    .getElementById("alarmTitle")
+    .textContent =
+        r.title;
+
+    document
+    .getElementById("alarmMessage")
+    .textContent =
+        r.note ||
+        "Your reminder is due now.";
+
+
+    document
+    .getElementById("alarmOverlay")
+    .style.display =
+        "flex";
+
+
+    renderReminders();
+
+}
+
+
+/* =========================================================
+   VOICE
+========================================================= */
+
+function speak(text){
+
+    try{
+
+        window.speechSynthesis.cancel();
+
+        const utterance =
+            new SpeechSynthesisUtterance(
+                "Attention. " +
+                text +
+                ". Your reminder is due now."
+            );
+
+        utterance.rate =
+            0.9;
+
+        utterance.pitch =
+            1;
+
+        window.speechSynthesis.speak(
+            utterance
+        );
+
+    }catch(error){
+
+        console.log(error);
+
+    }
+
+}
+
+
+/* =========================================================
+   ALARM SOUND
+========================================================= */
+
+function startAlarmSound(){
+
+    stopAlarmSound();
+
+    try{
+
+        audioContext =
+            new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+
+        if(
+            audioContext.state ===
+            "suspended"
+        ){
+
+            audioContext.resume();
+
+        }
+
+
+        function beep(){
+
+            if(!audioContext)
+                return;
+
+
+            alarmOscillator =
+                audioContext.createOscillator();
+
+            alarmGain =
+                audioContext.createGain();
+
+
+            alarmOscillator.type =
+                "square";
+
+            alarmOscillator.frequency.value =
+                880;
+
+
+            alarmGain.gain.setValueAtTime(
+                0.001,
+                audioContext.currentTime
+            );
+
+            alarmGain.gain.exponentialRampToValueAtTime(
+                0.5,
+                audioContext.currentTime + 0.03
+            );
+
+            alarmGain.gain.exponentialRampToValueAtTime(
+                0.001,
+                audioContext.currentTime + 0.35
+            );
+
+
+            alarmOscillator.connect(
+                alarmGain
+            );
+
+            alarmGain.connect(
+                audioContext.destination
+            );
+
+
+            alarmOscillator.start();
+
+            alarmOscillator.stop(
+                audioContext.currentTime +
+                0.4
+            );
+
+        }
+
+
+        beep();
+
+        alarmInterval =
+            setInterval(
+                beep,
+                900
+            );
+
+    }catch(error){
+
+        console.log(
+            "Alarm audio could not start:",
+            error
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   STOP ALARM SOUND
+========================================================= */
+
+function stopAlarmSound(){
+
+    if(alarmInterval){
+
+        clearInterval(
+            alarmInterval
+        );
+
+        alarmInterval =
+            null;
+
+    }
+
+
+    if(alarmOscillator){
+
+        try{
+
+            alarmOscillator.stop();
+
+        }catch(error){}
+
+        alarmOscillator =
+            null;
+
+    }
+
+
+    if(alarmGain){
+
+        try{
+
+            alarmGain.disconnect();
+
+        }catch(error){}
+
+        alarmGain =
+            null;
+
+    }
+
+
+    if(audioContext){
+
+        try{
+
+            audioContext.close();
+
+        }catch(error){}
+
+        audioContext =
+            null;
+
+    }
+
+}
+
+
+/* =========================================================
+   STOP ALARM
+========================================================= */
+
+function stopAlarm(){
+
+    stopAlarmSound();
+
+    if(
+        "speechSynthesis" in window
+    ){
+
+        window.speechSynthesis.cancel();
+
+    }
+
+    document
+    .getElementById("alarmOverlay")
+    .style.display =
+        "none";
+
+}
+
+
+/* =========================================================
+   COMPLETE ALARM REMINDER
+========================================================= */
+
+function completeAlarmReminder(){
+
+    if(activeAlarmReminder){
+
+        activeAlarmReminder.completed =
+            true;
+
+        saveReminders();
+
+    }
+
+    stopAlarm();
+
+    renderReminders();
+
+    activeAlarmReminder =
+        null;
+
+}
+
+
+/* =========================================================
+   DATE FORMAT
+========================================================= */
+
+function formatDate(date){
+
+    const d =
+        new Date(
+            date + "T00:00:00"
+        );
+
+    return d.toLocaleDateString(
+        undefined,
+        {
+            day:"numeric",
+            month:"short",
+            year:"numeric"
+        }
+    );
+
+}
+
+
+/* =========================================================
+   TIME FORMAT
+========================================================= */
+
+function formatTime(time){
+
+    const [hours,minutes] =
+        time.split(":");
+
+    const d =
+        new Date();
+
+    d.setHours(
+        Number(hours),
+        Number(minutes),
+        0,
+        0
+    );
+
+    return d.toLocaleTimeString(
+        undefined,
+        {
+            hour:"numeric",
+            minute:"2-digit"
+        }
+    );
+
+}
+
+
+/* =========================================================
+   ESCAPE HTML
+========================================================= */
+
+function escapeHTML(text){
+
+    return String(text)
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#039;");
+
+}
+
+
+/* =========================================================
+   STATISTICS
+========================================================= */
+
+function updateStats(){
+
+    const total =
+        reminders.length;
+
+    const pending =
+        reminders.filter(
+            r => !r.completed
+        ).length;
+
+    const completed =
+        reminders.filter(
+            r => r.completed
+        ).length;
+
+    const repeating =
+        reminders.filter(
+            r =>
+                r.repeat !== "none"
+        ).length;
+
+
+    document
+    .getElementById("totalCount")
+    .textContent =
+        total;
+
+    document
+    .getElementById("pendingCount")
+    .textContent =
+        pending;
+
+    document
+    .getElementById("completedCount")
+    .textContent =
+        completed;
+
+    document
+    .getElementById("repeatingCount")
+    .textContent =
+        repeating;
+
+}
+
+
+/* =========================================================
+   REPEATING REMINDER HANDLER
+========================================================= */
+
+function processRepeatingReminders(){
+
+    const now =
+        new Date();
+
+    reminders.forEach(r => {
+
+        if(
+            !r.completed ||
+            r.repeat === "none"
+        )
+            return;
+
+
+        const original =
+            new Date(
+                `${r.date}T${r.time}`
+            );
+
+
+        if(
+            now < original
+        )
+            return;
+
+
+        if(r.repeat === "daily"){
+
+            const next =
+                new Date(
+                    now
+                );
+
+            next.setDate(
+                next.getDate() + 1
+            );
+
+            r.date =
+                next
+                .toISOString()
+                .split("T")[0];
+
+            r.completed =
+                false;
+
+            r.alarmTriggered =
+                false;
+
+        }
+
+
+        else if(
+            r.repeat === "weekly"
+        ){
+
+            const next =
+                new Date(
+                    now
+                );
+
+            next.setDate(
+                next.getDate() + 7
+            );
+
+            r.date =
+                next
+                .toISOString()
+                .split("T")[0];
+
+            r.completed =
+                false;
+
+            r.alarmTriggered =
+                false;
+
+        }
+
+    });
+
+
+    saveReminders();
+
+}
+
+
+/* =========================================================
+   START
+========================================================= */
+
+renderReminders();
+
+
+/*
+   Check repeating reminders periodically.
+*/
+
+setInterval(
+    processRepeatingReminders,
+    60000
+);
+
+
+/* =========================================================
+   FIRST USER INTERACTION
+   Helps unlock browser audio.
+========================================================= */
+
+document.addEventListener(
+    "click",
+    function(){
+
+        try{
+
+            if(
+                !audioContext
+            ){
+
+                const AC =
+                    window.AudioContext ||
+                    window.webkitAudioContext;
+
+                if(AC){
+
+                    audioContext =
+                        new AC();
+
+                    audioContext
+                        .resume()
+                        .then(
+                            () => {
+                                audioContext.close();
+                                audioContext =
+                                    null;
+                            }
+                        );
+
+                }
+
+            }
+
+        }catch(error){}
+
+    },
+    {
+        once:true
+    }
+);
+
+</script>
+
+</body>
+</html>
